@@ -61,7 +61,7 @@ public:
 	 * @returns  0 If autosave is disabled, or
 	 * @returns -1 If could not save to the stack
 	 */
-	int autosave(char *desc);
+	int autosave(const char *desc);
 
 	/**
 	 * @brief Makes the current mission the oldest one Undo can go back to. Call whenever a mission replaces another.
