@@ -119,7 +119,6 @@ static json_t *build_mission_info_json()
 		}
 		json_object_set_new(info, "mission_flags", flags_arr);
 	}
-	json_object_set_new(info, "all_teams_at_war", json_boolean(The_mission.flags[Mission::Mission_Flags::All_attack]));
 
 	// Support ships
 	{
@@ -225,7 +224,6 @@ static void handle_update_mission_info(json_t *input, McpToolRequest *req)
 	auto max_delay_opt     = get_optional_integer(input, "max_respawn_delay", sink);
 	auto entry_delay_opt   = get_optional_integer(input, "player_entry_delay", sink);
 	auto contrail_opt      = get_optional_integer(input, "contrail_threshold", sink);
-	auto all_war_opt       = get_optional_bool(input, "all_teams_at_war", sink);
 	auto command_sender    = get_optional_string(input, "command_sender", sink, NAME_LENGTH - 1);
 	auto command_persona   = get_optional_string(input, "command_persona", sink);
 	auto squadron_name     = get_optional_text(input, "squadron_name", sink, NAME_LENGTH - 1);
@@ -492,10 +490,6 @@ static void handle_update_mission_info(json_t *input, McpToolRequest *req)
 			changed = true;
 		}
 	}
-	if (all_war_opt.has_value() && The_mission.flags[Mission::Mission_Flags::All_attack] != *all_war_opt) {
-		The_mission.flags.set(Mission::Mission_Flags::All_attack, *all_war_opt);
-		changed = true;
-	}
 
 	for (const auto &fu : flag_updates) {
 		if (The_mission.flags[fu.first] != fu.second) {
@@ -740,7 +734,6 @@ static void register_update_mission_info(json_t *tools)
 		"Seconds the mission runs before the player enters it (0-30). Shown in FRED's team loadout editor.");
 	add_integer_prop(props, "contrail_threshold",
 		"Speed threshold at which ships produce contrails (0-1000); -1 to restore the default (45)");
-	add_bool_prop(props, "all_teams_at_war", "All teams target each other");
 	add_string_prop(props, "command_sender", "Name shown as the sender of #Command messages");
 	add_string_prop(props, "command_persona",
 		"Persona name used for built-in command messages (empty string clears). Use list_personas to see available names.");
