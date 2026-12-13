@@ -675,6 +675,8 @@ BEGIN
         MENUITEM "Error checker checks for potential issues", ID_ERROR_CHECKER_CHECKS_POTENTIAL_ISSUES, CHECKED
         MENUITEM "Error checker\tShift+H",      32978
         MENUITEM SEPARATOR
+        MENUITEM "Model Context Protocol Server", ID_TOOLS_MCP_SERVER
+        MENUITEM SEPARATOR
         MENUITEM "Classic menu layout",         ID_CLASSIC_MENU_LAYOUT
     END
     POPUP "&Help"
