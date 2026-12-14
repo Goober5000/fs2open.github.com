@@ -416,6 +416,7 @@ BEGIN_MESSAGE_MAP(CFREDView, CView)
 	ON_COMMAND(ID_EDITORS_FICTION, OnEditorsFiction)
 	ON_COMMAND(ID_TOOLS_MCP_SERVER, OnToolsMcpServer)
 	ON_UPDATE_COMMAND_UI(ID_TOOLS_MCP_SERVER, OnUpdateToolsMcpServer)
+	ON_COMMAND(ID_TOOLS_MCP_SERVER_STARTUP, OnToolsMcpServerStartup)
 	ON_WM_DESTROY()
 	ON_WM_CREATE()
 	ON_WM_ERASEBKGND()
@@ -5239,16 +5240,33 @@ void CFREDView::OnUpdateShowIFF9(CCmdUI* pCmdUI)
 	OnUpdateShowIFF(9, pCmdUI);
 }
 
+bool CFREDView::start_mcp_server_or_warn()
+{
+	if (mcp_server_start())
+		return true;
+
+	SCP_string msg;
+	sprintf(msg, "The MCP server failed to start on 127.0.0.1:%d.  The port may be in use by another application.\n\n"
+		"The port can be changed with the \"$Model Context Protocol Port:\" setting in game_settings.tbl.", Mcp_server_port);
+	MessageBox(msg.c_str(), "MCP Server", MB_ICONEXCLAMATION | MB_OK);
+	return false;
+}
+
 void CFREDView::OnToolsMcpServer()
 {
 	if (mcp_server_is_running()) {
 		mcp_server_stop();
-	} else if (!mcp_server_start()) {
-		SCP_string msg;
-		sprintf(msg, "The MCP server failed to start on 127.0.0.1:%d.  The port may be in use by another application.\n\n"
-			"The port can be changed with the \"$Model Context Protocol Port:\" setting in game_settings.tbl.", Mcp_server_port);
-		MessageBox(msg.c_str(), "MCP Server", MB_ICONEXCLAMATION | MB_OK);
+		Mcp_server_autostart = false;
+	} else if (start_mcp_server_or_warn()) {
+		Mcp_server_autostart = true;
 	}
+}
+
+// Startup counterpart of OnToolsMcpServer: starts the server without changing the saved preference, so a failed start is retried next launch.
+void CFREDView::OnToolsMcpServerStartup()
+{
+	if (!mcp_server_is_running())
+		start_mcp_server_or_warn();
 }
 
 void CFREDView::OnUpdateToolsMcpServer(CCmdUI* pCmdUI)

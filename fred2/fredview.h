@@ -44,6 +44,8 @@ private:
 	CPoint m_rbutton_down_point;
 	void handle_orbit_drag(CPoint point, UINT nFlags);
 
+	bool start_mcp_server_or_warn();
+
 protected: // create from serialization only
 	CFREDView();
 	DECLARE_DYNCREATE(CFREDView)
@@ -373,6 +375,7 @@ protected:
 	afx_msg void OnEditorsFiction();
 	afx_msg void OnToolsMcpServer();
 	afx_msg void OnUpdateToolsMcpServer(CCmdUI* pCmdUI);
+	afx_msg void OnToolsMcpServerStartup();
 	afx_msg void OnDestroy();
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg BOOL OnEraseBkgnd(CDC* pDC);
