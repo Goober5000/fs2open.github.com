@@ -243,6 +243,7 @@ BOOL CFREDApp::InitInstance() {
 	Always_save_display_names = GetProfileInt("Preferences", "Always save display names", 0) != 0;
 	Error_checker_checks_potential_issues = GetProfileInt("Preferences", "Error checker checks potential issues", 1) != 0;
 	Classic_menu_layout = GetProfileInt("Preferences", "Classic menu layout", 0) != 0;
+	Mcp_server_autostart = GetProfileInt("Preferences", "Start MCP server", 0) != 0;
 
 	read_window("Main window", &Main_wnd_data);
 	read_window("Ship window", &Ship_wnd_data);
@@ -417,10 +418,12 @@ BOOL CFREDApp::OnIdle(LONG lCount) {
 		if (Hide_wing_cues)
 			Wing_editor_dialog.show_hide_cues();
 
-		// start the MCP server if -start_mcp was specified on the command line; post the
-		// menu command so it is handled after the interface has finished coming up
+		// start the MCP server if -start_mcp was specified or the user left it on last time; post the
+		// command so it is handled after the interface has finished coming up
 		if (Cmdline_start_mcp)
-			Fred_main_wnd->PostMessage(WM_COMMAND, ID_TOOLS_MCP_SERVER, 0);
+			Mcp_server_autostart = true;
+		if (Mcp_server_autostart)
+			Fred_main_wnd->PostMessage(WM_COMMAND, ID_TOOLS_MCP_SERVER_STARTUP, 0);
 	}
 
 	CWinApp::OnIdle(lCount);
@@ -554,6 +557,7 @@ void CFREDApp::write_ini_file(int degree) {
 	WriteProfileInt("Preferences", "Always save display names", Always_save_display_names ? 1 : 0);
 	WriteProfileInt("Preferences", "Error checker checks potential issues", Error_checker_checks_potential_issues ? 1 : 0);
 	WriteProfileInt("Preferences", "Classic menu layout", Classic_menu_layout ? 1 : 0);
+	WriteProfileInt("Preferences", "Start MCP server", Mcp_server_autostart ? 1 : 0);
 
 	if (!degree) {
 		record_window_data(&Waypoint_wnd_data, &Waypoint_editor_dialog);
