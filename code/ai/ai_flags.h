@@ -221,6 +221,7 @@ namespace AI {
 							// b) it holds the cap when no one can be evicted;
 							// c) it runs only for a ship that really joins the attack: not one already attacking, one that then declines to chase, or one whose target switch is refused
 		Consistent_dinky_shockwaves,	// any shot-down weapon (including area-effect weapons and beam kills) uses its dinky shockwave; huge ships take full damage only if the dinky damage is defaulted
+		Aspect_lock_on_ship_center,	// a caged aspect lock on a big or huge ship with no subsystem targeted aims at the ship's center, rather than (as in retail) at the subsystem nearest the reticle; set by mission_apply_era_adjustments() for missions modified while that was the only behavior
 
 		// internal flags set by mission_apply_era_adjustments(); not parsed from tables, and only consulted when Consistent_dinky_shockwaves is off
 		Era_reduce_shot_down_area_effects,	// a shot-down weapon without a shockwave has its area damage multiplied like a shockwave would be

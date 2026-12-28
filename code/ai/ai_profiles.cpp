@@ -776,6 +776,8 @@ void parse_ai_profiles_tbl(const char *filename)
 
 				set_flag(profile, "$consistent dinky shockwaves:", AI::Profile_Flags::Consistent_dinky_shockwaves);
 
+				set_flag(profile, "$aspect lock aims at ship center:", AI::Profile_Flags::Aspect_lock_on_ship_center);
+
 				// end of options ----------------------------------------
 
 				// if we've been through once already and are at the same place, force a move

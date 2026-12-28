@@ -6329,7 +6329,7 @@ void weapon_home(object *obj, int num, float frame_time)
 									wp->pick_big_attack_point_timestamp = 1;
 								}
 
-								if (pp && pp->locking_subsys) {
+								if (pp && pp->locking_subsys && pp->locking_subsys->parent_objnum == OBJ_INDEX(hobjp)) {
 									wp->big_attack_point = pp->locking_subsys->system_info->pnt;
 								} else {
 									vm_vec_zero(&wp->big_attack_point);

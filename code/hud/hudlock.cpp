@@ -733,7 +733,9 @@ void hud_do_lock_indicator(float frametime)
 	}
 }
 
-void hud_lock_acquire_current_target(object *target_objp, ship_subsys *target_subsys)
+// Picks the point a lock with no targeted subsystem aims at: on a big or huge ship, the subsystem nearest the reticle
+// (stored in Player->locking_subsys, which only moves the aim point and is not a homing subsystem), otherwise the center
+void hud_lock_acquire_current_target(object *target_objp)
 {
 	ship			*target_shipp=nullptr;
 	int			lock_in_range=0;
@@ -741,15 +743,20 @@ void hud_lock_acquire_current_target(object *target_objp, ship_subsys *target_su
 	ship_subsys	*ss;
 	vec3d		subsys_world_pos, vec_to_lock;
 
+	Player->locking_subsys = nullptr;
+	Player->locking_subsys_parent = -1;
+	Player->locking_on_center = 1;
+
+	if ( The_mission.ai_profile()->flags[AI::Profile_Flags::Aspect_lock_on_ship_center] ) {
+		return;
+	}
+
 	if ( target_objp->type == OBJ_SHIP ) {
 		target_shipp = &Ships[target_objp->instance];
 	}
 
 	ship_weapon* swp = &Player_ship->weapons;
 	weapon_info* wip = &Weapon_info[swp->secondary_bank_weapons[swp->current_secondary_bank]];
-
-	// Reset target subsys in case it isn't needed
-	if (target_subsys != nullptr) target_subsys = nullptr;
 
 	// if a large ship, lock to pos closest to center and within range
 	if ( (target_shipp) && (Ship_info[target_shipp->ship_info_index].is_big_or_huge()) ) {
@@ -770,6 +777,11 @@ void hud_lock_acquire_current_target(object *target_objp, ship_subsys *target_su
 		ss = GET_FIRST(&target_shipp->subsys_list);
 		while ( ss != END_OF_LIST( &target_shipp->subsys_list ) ) {
 
+			if ( ss->flags[Ship::Subsystem_Flags::Untargetable] ) {
+				ss = GET_NEXT( ss );
+				continue;
+			}
+
 			// get world pos of subsystem
 			get_subsystem_world_pos(target_objp, ss, &subsys_world_pos);
 
@@ -778,7 +790,9 @@ void hud_lock_acquire_current_target(object *target_objp, ship_subsys *target_su
 				lock_dot=vm_vec_dot(&Player_obj->orient.vec.fvec, &vec_to_lock);
 				if ( lock_dot > best_lock_dot ) {
 					best_lock_dot=lock_dot;
-					target_subsys = ss;
+					Player->locking_subsys = ss;
+					Player->locking_subsys_parent = OBJ_INDEX(target_objp);
+					Player->locking_on_center = 0;
 				}
 			}
 			ss = GET_NEXT( ss );
@@ -1087,7 +1101,7 @@ void hud_lock_determine_lock_target(lock_info *lock_slot, weapon_info *wip)
 					return;
 				}
 			} else {
-				hud_lock_acquire_current_target(lock_slot->obj, lock_slot->subsys);
+				hud_lock_acquire_current_target(lock_slot->obj);
 			}
 		}
 	} else {
@@ -1138,7 +1152,7 @@ void hud_lock_determine_lock_target(lock_info *lock_slot, weapon_info *wip)
 				return;
 			}
 		} else {
-			hud_lock_acquire_current_target(lock_slot->obj, lock_slot->subsys);
+			hud_lock_acquire_current_target(lock_slot->obj);
 		}
 	}
 }
@@ -1156,6 +1170,8 @@ void hud_lock_determine_lock_point(lock_info *current_lock)
 
 	if ( current_lock->subsys ) {
 		get_subsystem_world_pos(current_lock->obj, current_lock->subsys, &current_lock->world_pos);
+	} else if ( Player->locking_subsys != nullptr && Player->locking_subsys_parent == OBJ_INDEX(current_lock->obj) ) {
+		get_subsystem_world_pos(current_lock->obj, Player->locking_subsys, &current_lock->world_pos);
 	} else {
 		current_lock->world_pos = current_lock->obj->pos;
 	}
@@ -1468,8 +1484,8 @@ int hud_lock_target_in_range(lock_info *lock_slot)
 		vm_vec_unrotate(&target_world_pos, &lock_slot->subsys->system_info->pnt, &lock_slot->obj->orient);
 		vm_vec_add2(&target_world_pos, &lock_slot->obj->pos);
 	} else {
-		if ( Player->locking_subsys ) {
-			vm_vec_unrotate(&target_world_pos, &lock_slot->subsys->system_info->pnt, &lock_slot->obj->orient);
+		if ( Player->locking_subsys != nullptr && Player->locking_subsys_parent == OBJ_INDEX(lock_slot->obj) ) {
+			vm_vec_unrotate(&target_world_pos, &Player->locking_subsys->system_info->pnt, &lock_slot->obj->orient);
 			vm_vec_add2(&target_world_pos, &lock_slot->obj->pos);
 		} else {
 			target_world_pos = lock_slot->obj->pos;
