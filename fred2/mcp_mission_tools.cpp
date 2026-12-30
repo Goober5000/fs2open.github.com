@@ -265,7 +265,7 @@ void handle_generic_move(json_t *input, McpToolRequest *req, const MoveSwapConfi
 
 	if (from_index == to_index) {
 		json_t *data = json_object();
-		json_object_set_new(data, "name", json_safe_string(cfg.get_name(*from_index).c_str()));
+		json_object_set_new(data, "name", json_safe_string(cfg.get_name(*from_index)));
 		json_object_set_new(data, "index", json_integer(*from_index));
 		req->result_json = make_json_tool_result(data);
 		req->success = true;
@@ -277,7 +277,7 @@ void handle_generic_move(json_t *input, McpToolRequest *req, const MoveSwapConfi
 	mark_modified("MCP: move %s %s from %d to %d", cfg.entity_name, cfg.get_name(*to_index).c_str(), *from_index, *to_index);
 
 	json_t *data = json_object();
-	json_object_set_new(data, "name", json_safe_string(cfg.get_name(*to_index).c_str()));
+	json_object_set_new(data, "name", json_safe_string(cfg.get_name(*to_index)));
 	json_object_set_new(data, "index", json_integer(*to_index));
 	req->result_json = make_json_tool_result(data);
 	req->success = true;
@@ -301,10 +301,10 @@ void handle_generic_swap(json_t *input, McpToolRequest *req, const MoveSwapConfi
 
 	json_t *data = json_object();
 	json_t *a_obj = json_object();
-	json_object_set_new(a_obj, "name", json_safe_string(cfg.get_name(*index_a).c_str()));
+	json_object_set_new(a_obj, "name", json_safe_string(cfg.get_name(*index_a)));
 	json_object_set_new(a_obj, "index", json_integer(*index_a));
 	json_t *b_obj = json_object();
-	json_object_set_new(b_obj, "name", json_safe_string(cfg.get_name(*index_b).c_str()));
+	json_object_set_new(b_obj, "name", json_safe_string(cfg.get_name(*index_b)));
 	json_object_set_new(b_obj, "index", json_integer(*index_b));
 	json_object_set_new(data, "a", a_obj);
 	json_object_set_new(data, "b", b_obj);

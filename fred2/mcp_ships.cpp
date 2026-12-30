@@ -124,7 +124,7 @@ static json_t *build_ship_json(int ship_idx, bool include_details)
 
 	// Identity
 	if (shipp.has_display_name())
-		json_object_set_new(obj, "display_name", json_safe_string(shipp.display_name.c_str()));
+		json_object_set_new(obj, "display_name", json_safe_string(shipp.display_name));
 	json_object_set_new(obj, "ai_class", json_safe_string(Ai_class_names[shipp.weapons.ai_class]));
 	if (shipp.cargo1 != 0 && Cargo_names[(int)shipp.cargo1] != nullptr)
 		json_object_set_new(obj, "cargo", json_safe_string(Cargo_names[(int)shipp.cargo1]));
@@ -146,7 +146,7 @@ static json_t *build_ship_json(int ship_idx, bool include_details)
 		json_safe_string(Arrival_location_names[static_cast<int>(shipp.arrival_location)]));
 	auto arr_tgt = anchor_to_name(shipp.arrival_anchor);
 	if (!arr_tgt.empty())
-		json_object_set_new(obj, "arrival_target", json_safe_string(arr_tgt.c_str()));
+		json_object_set_new(obj, "arrival_target", json_safe_string(arr_tgt));
 	json_object_set_new(obj, "arrival_distance", json_integer(shipp.arrival_distance));
 	json_object_set_new(obj, "arrival_delay", json_integer(shipp.arrival_delay));
 	json_object_set_new(obj, "arrival_cue", json_integer(shipp.arrival_cue));
@@ -156,7 +156,7 @@ static json_t *build_ship_json(int ship_idx, bool include_details)
 		json_safe_string(Departure_location_names[static_cast<int>(shipp.departure_location)]));
 	auto dep_tgt = anchor_to_name(shipp.departure_anchor);
 	if (!dep_tgt.empty())
-		json_object_set_new(obj, "departure_target", json_safe_string(dep_tgt.c_str()));
+		json_object_set_new(obj, "departure_target", json_safe_string(dep_tgt));
 	json_object_set_new(obj, "departure_delay", json_integer(shipp.departure_delay));
 	json_object_set_new(obj, "departure_cue", json_integer(shipp.departure_cue));
 
@@ -168,7 +168,7 @@ static json_t *build_ship_json(int ship_idx, bool include_details)
 	json_t *poa = json_array();
 	for (size_t i : shipp.orders_accepted) {
 		if (i < Player_orders.size())
-			json_array_append_new(poa, json_safe_string(Player_orders[i].parse_name.c_str()));
+			json_array_append_new(poa, json_safe_string(Player_orders[i].parse_name));
 	}
 	json_object_set_new(obj, "player_orders_accepted", poa);
 
@@ -1594,7 +1594,7 @@ static void handle_undock_ships(json_t *input, McpToolRequest *req)
 
 	json_t *result = json_object();
 	json_object_set_new(result, "ship", json_safe_string(ship_name));
-	json_object_set_new(result, "other_ship", json_safe_string(other_name.c_str()));
+	json_object_set_new(result, "other_ship", json_safe_string(other_name));
 
 	// Enumerate any ships that "ship" remains directly docked to after this call,
 	// so the caller can tell whether further undock_ships calls (or undock_all_ships)
@@ -1641,7 +1641,7 @@ static void handle_undock_all_ships(json_t *input, McpToolRequest *req)
 	json_object_set_new(result, "ship", json_safe_string(ship_name));
 	json_t *partners = json_array();
 	for (const auto &p : former_partners)
-		json_array_append_new(partners, json_safe_string(p.c_str()));
+		json_array_append_new(partners, json_safe_string(p));
 	json_object_set_new(result, "formerly_docked_to", partners);
 	req->result_json = make_json_tool_result(result);
 	req->success = true;
@@ -1691,7 +1691,7 @@ static void handle_list_docked_group(json_t *input, McpToolRequest *req)
 		json_object_set_new(result, "dock_leader", json_null());
 	json_t *ships_arr = json_array();
 	for (const auto &n : names)
-		json_array_append_new(ships_arr, json_safe_string(n.c_str()));
+		json_array_append_new(ships_arr, json_safe_string(n));
 	json_object_set_new(result, "ships", ships_arr);
 	req->result_json = make_json_tool_result(result);
 	req->success = true;

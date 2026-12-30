@@ -923,3 +923,8 @@ json_t *json_safe_string(const char *text)
 
 	return coerced ? coerced : json_string("");
 }
+
+json_t *json_safe_string(const SCP_string &text)
+{
+	return json_safe_string(text.c_str());
+}

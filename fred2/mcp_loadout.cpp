@@ -145,13 +145,13 @@ static json_t *build_team_loadout_json(int team)
 	for (const auto &entry : td.ship_choices) {
 		json_t *e = json_object();
 		if (!entry.class_variable.empty()) {
-			json_object_set_new(e, "class_variable", json_safe_string(entry.class_variable.c_str()));
+			json_object_set_new(e, "class_variable", json_safe_string(entry.class_variable));
 		} else if (entry.class_index >= 0 && entry.class_index < ship_info_size()) {
 			json_object_set_new(e, "ship_class", json_safe_string(Ship_info[entry.class_index].name));
 			json_object_set_new(e, "used_in_wings", json_integer(ship_usage.value_or(entry.class_index, 0)));
 		}
 		if (!entry.count_variable.empty())
-			json_object_set_new(e, "count_variable", json_safe_string(entry.count_variable.c_str()));
+			json_object_set_new(e, "count_variable", json_safe_string(entry.count_variable));
 		else
 			json_object_set_new(e, "count", json_integer(entry.count));
 		json_array_append_new(ships, e);
@@ -163,14 +163,14 @@ static json_t *build_team_loadout_json(int team)
 	for (const auto &entry : td.weapon_choices) {
 		json_t *e = json_object();
 		if (!entry.class_variable.empty()) {
-			json_object_set_new(e, "class_variable", json_safe_string(entry.class_variable.c_str()));
+			json_object_set_new(e, "class_variable", json_safe_string(entry.class_variable));
 		} else if (entry.class_index >= 0 && entry.class_index < weapon_info_size()) {
 			json_object_set_new(e, "weapon_class", json_safe_string(Weapon_info[entry.class_index].name));
 			json_object_set_new(e, "used_in_wings", json_integer(weapon_usage.value_or(entry.class_index, 0)));
 			json_object_set_new(e, "required", json_boolean(td.required_weapons.contains(entry.class_index)));
 		}
 		if (!entry.count_variable.empty())
-			json_object_set_new(e, "count_variable", json_safe_string(entry.count_variable.c_str()));
+			json_object_set_new(e, "count_variable", json_safe_string(entry.count_variable));
 		else
 			json_object_set_new(e, "count", json_integer(entry.count));
 		json_array_append_new(weapons, e);

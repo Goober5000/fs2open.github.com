@@ -109,7 +109,7 @@ static json_t *build_brief_stage_json(const brief_stage &stage, int index)
 {
 	json_t *obj = json_object();
 	json_object_set_new(obj, "index", json_integer(index + 1));
-	json_object_set_new(obj, "text", json_safe_string(stage.text.c_str()));
+	json_object_set_new(obj, "text", json_safe_string(stage.text));
 	set_optional_filename(obj, "voice_filename", stage.voice);
 	json_object_set_new(obj, "camera_position", build_vec3d_json(stage.camera_pos));
 	json_object_set_new(obj, "camera_orientation", build_matrix_json(stage.camera_orient));

@@ -54,7 +54,7 @@ static json_t *build_cmd_brief_stage_json(const cmd_brief_stage &stage, int inde
 {
 	json_t *obj = json_object();
 	json_object_set_new(obj, "index", json_integer(index + 1));
-	json_object_set_new(obj, "text", json_safe_string(stage.text.c_str()));
+	json_object_set_new(obj, "text", json_safe_string(stage.text));
 	if (stage.ani_filename && stricmp(stage.ani_filename, "<default>") != 0)
 		set_optional_filename(obj, "animation_filename", stage.ani_filename);
 	set_optional_filename(obj, "voice_filename", stage.wave_filename);

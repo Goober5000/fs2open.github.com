@@ -72,13 +72,13 @@ static json_t *build_mission_info_json()
 	if (Mission_filename[0] != '\0') {
 		SCP_string full_name;
 		sprintf(full_name, "%s%s", Mission_filename, FS_MISSION_FILE_EXT);
-		json_object_set_new(info, "filename", json_safe_string(full_name.c_str()));
+		json_object_set_new(info, "filename", json_safe_string(full_name));
 	} else {
 		json_object_set_new(info, "filename", json_string(""));
 	}
 
-	json_object_set_new(info, "title", json_safe_string(The_mission.name.c_str()));
-	json_object_set_new(info, "author", json_safe_string(The_mission.author.c_str()));
+	json_object_set_new(info, "title", json_safe_string(The_mission.name));
+	json_object_set_new(info, "author", json_safe_string(The_mission.author));
 	json_object_set_new(info, "created", json_safe_string(The_mission.created));
 	json_object_set_new(info, "modified", json_safe_string(The_mission.modified));
 	json_object_set_new(info, "notes", json_safe_string(The_mission.notes));
@@ -158,7 +158,7 @@ static json_t *build_mission_info_json()
 		const sound_env &env = The_mission.sound_environment;
 		if (env.id >= 0 && env.id < (int)EFX_presets.size()) {
 			json_t *env_obj = json_object();
-			json_object_set_new(env_obj, "preset", json_safe_string(EFX_presets[env.id].name.c_str()));
+			json_object_set_new(env_obj, "preset", json_safe_string(EFX_presets[env.id].name));
 			json_object_set_new(env_obj, "volume", json_real(env.volume));
 			json_object_set_new(env_obj, "damping", json_real(env.damping));
 			json_object_set_new(env_obj, "decay", json_real(env.decay));
@@ -172,7 +172,7 @@ static json_t *build_mission_info_json()
 	if (!The_mission.custom_data.empty()) {
 		json_t *data_obj = json_object();
 		for (const auto &kv : The_mission.custom_data) {
-			json_object_set_new(data_obj, kv.first.c_str(), json_safe_string(kv.second.c_str()));
+			json_object_set_new(data_obj, kv.first.c_str(), json_safe_string(kv.second));
 		}
 		json_object_set_new(info, "custom_data", data_obj);
 	}
@@ -182,9 +182,9 @@ static json_t *build_mission_info_json()
 		json_t *strings_arr = json_array();
 		for (const auto &cs : The_mission.custom_strings) {
 			json_t *cs_obj = json_object();
-			json_object_set_new(cs_obj, "name", json_safe_string(cs.name.c_str()));
-			json_object_set_new(cs_obj, "value", json_safe_string(cs.value.c_str()));
-			json_object_set_new(cs_obj, "text", json_safe_string(cs.text.c_str()));
+			json_object_set_new(cs_obj, "name", json_safe_string(cs.name));
+			json_object_set_new(cs_obj, "value", json_safe_string(cs.value));
+			json_object_set_new(cs_obj, "text", json_safe_string(cs.text));
 			json_array_append_new(strings_arr, cs_obj);
 		}
 		json_object_set_new(info, "custom_strings", strings_arr);

@@ -78,7 +78,7 @@ static json_t *build_wing_json(int wing_idx, bool include_details)
 
 	// Identity
 	if (wingp.has_display_name())
-		json_object_set_new(obj, "display_name", json_safe_string(wingp.display_name.c_str()));
+		json_object_set_new(obj, "display_name", json_safe_string(wingp.display_name));
 	if (wingp.hotkey >= 0)
 		json_object_set_new(obj, "hotkey", json_integer(wingp.hotkey));
 	set_optional_filename(obj, "wing_squad_logo_filename", wingp.wing_squad_filename);
@@ -93,7 +93,7 @@ static json_t *build_wing_json(int wing_idx, bool include_details)
 		json_safe_string(Arrival_location_names[static_cast<int>(wingp.arrival_location)]));
 	auto arr_tgt = anchor_to_name(wingp.arrival_anchor);
 	if (!arr_tgt.empty())
-		json_object_set_new(obj, "arrival_target", json_safe_string(arr_tgt.c_str()));
+		json_object_set_new(obj, "arrival_target", json_safe_string(arr_tgt));
 	json_object_set_new(obj, "arrival_distance", json_integer(wingp.arrival_distance));
 	json_object_set_new(obj, "arrival_delay", json_integer(wingp.arrival_delay));
 	json_object_set_new(obj, "arrival_cue", json_integer(wingp.arrival_cue));
@@ -103,7 +103,7 @@ static json_t *build_wing_json(int wing_idx, bool include_details)
 		json_safe_string(Departure_location_names[static_cast<int>(wingp.departure_location)]));
 	auto dep_tgt = anchor_to_name(wingp.departure_anchor);
 	if (!dep_tgt.empty())
-		json_object_set_new(obj, "departure_target", json_safe_string(dep_tgt.c_str()));
+		json_object_set_new(obj, "departure_target", json_safe_string(dep_tgt));
 	json_object_set_new(obj, "departure_delay", json_integer(wingp.departure_delay));
 	json_object_set_new(obj, "departure_cue", json_integer(wingp.departure_cue));
 

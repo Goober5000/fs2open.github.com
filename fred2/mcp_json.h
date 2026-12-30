@@ -217,4 +217,7 @@ size_t json_array_max_string_length(json_t *arr, const char *field);
 // Return a guaranteed UTF-8 string even if the text may include invalid UTF-8 characters.
 json_t *json_safe_string(const char *text);
 
+// Return a guaranteed UTF-8 string even if the text may include invalid UTF-8 characters.
+json_t* json_safe_string(const SCP_string &text);
+
 #endif // _MCP_JSON_H

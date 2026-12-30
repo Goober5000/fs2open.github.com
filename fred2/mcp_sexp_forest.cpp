@@ -177,7 +177,7 @@ json_t *mcp_sexp_forest_get_listing_on_main_thread(int opf, int parent_node, int
 
 	json_t *values = json_array();
 	for (sexp_list_item *item = list; item != nullptr; item = item->next)
-		json_array_append_new(values, json_safe_string(item->text.c_str()));
+		json_array_append_new(values, json_safe_string(item->text));
 
 	if (list)
 		list->destroy();

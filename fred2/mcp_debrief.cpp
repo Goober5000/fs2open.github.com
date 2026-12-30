@@ -53,9 +53,9 @@ static json_t *build_debrief_stage_json(const debrief_stage &stage, int index)
 {
 	json_t *obj = json_object();
 	json_object_set_new(obj, "index", json_integer(index + 1));
-	json_object_set_new(obj, "text", json_safe_string(stage.text.c_str()));
+	json_object_set_new(obj, "text", json_safe_string(stage.text));
 	set_optional_filename(obj, "voice_filename", stage.voice);
-	json_object_set_new(obj, "recommendation_text", json_safe_string(stage.recommendation_text.c_str()));
+	json_object_set_new(obj, "recommendation_text", json_safe_string(stage.recommendation_text));
 	json_object_set_new(obj, "formula", json_integer(stage.formula));
 	return obj;
 }

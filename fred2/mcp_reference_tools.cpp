@@ -737,7 +737,7 @@ static json_t *build_ship_type_json(const ship_type_info &st, bool include_detai
 	json_t *player_orders = json_array();
 	for (size_t i : st.ai_player_orders) {
 		if (i < Player_orders.size())
-			json_array_append_new(player_orders, json_safe_string(Player_orders[i].parse_name.c_str()));
+			json_array_append_new(player_orders, json_safe_string(Player_orders[i].parse_name));
 	}
 	json_object_set_new(obj, "valid_player_orders", player_orders);
 
@@ -1260,13 +1260,13 @@ static json_t *handle_get_intel_entry(json_t *arguments)
 	const auto &entry = Intel_info[idx];
 	json_t *obj = json_object();
 	json_object_set_new(obj, "name", json_safe_string(entry.name));
-	json_object_set_new(obj, "lore", json_safe_string(entry.desc.c_str()));
+	json_object_set_new(obj, "lore", json_safe_string(entry.desc));
 
 	// Custom data
 	if (!entry.custom_data.empty()) {
 		json_t *cd = json_object();
 		for (const auto &kv : entry.custom_data) {
-			json_object_set_new(cd, kv.first.c_str(), json_safe_string(kv.second.c_str()));
+			json_object_set_new(cd, kv.first.c_str(), json_safe_string(kv.second));
 		}
 		json_object_set_new(obj, "custom_data", cd);
 	}
@@ -1280,7 +1280,7 @@ static json_t *handle_list_sexp_categories(json_t * /*arguments*/)
 
 	for (size_t m = 0; m < op_menu.size(); m++) {
 		json_t *cat = json_object();
-		json_object_set_new(cat, "name", json_safe_string(op_menu[m].name.c_str()));
+		json_object_set_new(cat, "name", json_safe_string(op_menu[m].name));
 
 		const char *desc = mcp_get_sexp_category_description(op_menu[m].id);
 		if (desc)
@@ -1290,7 +1290,7 @@ static json_t *handle_list_sexp_categories(json_t * /*arguments*/)
 		json_t *subcats = json_array();
 		for (size_t s = 0; s < op_submenu.size(); s++) {
 			if (category_of_subcategory(op_submenu[s].id) == op_menu[m].id)
-				json_array_append_new(subcats, json_safe_string(op_submenu[s].name.c_str()));
+				json_array_append_new(subcats, json_safe_string(op_submenu[s].name));
 		}
 		json_object_set_new(cat, "subcategories", subcats);
 
@@ -1538,7 +1538,7 @@ static json_t *build_sexp_operator_json(int op_index, bool include_details)
 	json_t *obj = json_object();
 
 	// Identity (brief)
-	json_object_set_new(obj, "name", json_safe_string(op.text.c_str()));
+	json_object_set_new(obj, "name", json_safe_string(op.text));
 	json_object_set_new(obj, "min_args", json_integer(op.min));
 	json_object_set_new(obj, "max_args", json_integer(op.max == INT_MAX ? -1 : op.max));
 
@@ -1554,7 +1554,7 @@ static json_t *build_sexp_operator_json(int op_index, bool include_details)
 		// Find subcategory name in op_submenu
 		int found_idx = find_item_with_field(op_submenu, &op_menu_struct::id, subcat_id);
 		if (found_idx >= 0)
-			json_object_set_new(obj, "subcategory", json_safe_string(op_submenu[found_idx].name.c_str()));
+			json_object_set_new(obj, "subcategory", json_safe_string(op_submenu[found_idx].name));
 	}
 
 	// Dynamic SEXP flag
@@ -1567,7 +1567,7 @@ static json_t *build_sexp_operator_json(int op_index, bool include_details)
 	// Help text
 	int help_idx = find_item_with_field(Sexp_help, &sexp_help_struct::id, op.value);
 	if (help_idx >= 0)
-		json_object_set_new(obj, "help", json_safe_string(Sexp_help[help_idx].help.c_str()));
+		json_object_set_new(obj, "help", json_safe_string(Sexp_help[help_idx].help));
 
 	// Argument types
 	build_argument_types_json(obj, op_index, op.min, op.max);
@@ -2501,7 +2501,7 @@ static json_t *handle_list_talking_heads(json_t * /*arguments*/)
 {
 	json_t *arr = json_array();
 	for (const auto &h : talking_heads_snapshot)
-		json_array_append_new(arr, json_safe_string(h.c_str()));
+		json_array_append_new(arr, json_safe_string(h));
 
 	return make_json_tool_result(arr);
 }
@@ -2521,8 +2521,8 @@ static json_t *handle_list_fonts(json_t * /*arguments*/)
 			continue;
 
 		json_t *item = json_object();
-		json_object_set_new(item, "name", json_safe_string(f->getName().c_str()));
-		json_object_set_new(item, "filename", json_safe_string(f->getFilename().c_str()));
+		json_object_set_new(item, "name", json_safe_string(f->getName()));
+		json_object_set_new(item, "filename", json_safe_string(f->getFilename()));
 
 		const char *type_str;
 		switch (f->getType()) {
@@ -2584,8 +2584,8 @@ static json_t *handle_list_defined_player_orders(json_t * /*arguments*/)
 		if (o.parse_name == "no order")
 			continue;
 		json_t *entry = json_object();
-		json_object_set_new(entry, "parse_name", json_safe_string(o.parse_name.c_str()));
-		json_object_set_new(entry, "hud_name",   json_safe_string(o.hud_name.c_str()));
+		json_object_set_new(entry, "parse_name", json_safe_string(o.parse_name));
+		json_object_set_new(entry, "hud_name",   json_safe_string(o.hud_name));
 		json_array_append_new(arr, entry);
 	}
 	return make_json_tool_result(arr);
@@ -3180,7 +3180,7 @@ static json_t *main_thread_build_list_missions()
 
 		for (auto &file : root.files) {
 			json_t *entry = json_object();
-			json_object_set_new(entry, "filename", json_safe_string(file.name_ext.c_str()));
+			json_object_set_new(entry, "filename", json_safe_string(file.name_ext));
 
 			// Format write_time as ISO 8601
 			char timebuf[32];
@@ -3201,7 +3201,7 @@ static json_t *main_thread_build_list_missions()
 
 		json_t *obj = json_object();
 		json_object_set_new(obj, "label", json_string(mcp_root_label(root.location_flags)));
-		json_object_set_new(obj, "path", json_safe_string(root.path.c_str()));
+		json_object_set_new(obj, "path", json_safe_string(root.path));
 		json_object_set_new(obj, "packed", json_boolean(root.packfile));
 		json_object_set_new(obj, "missions", missions);
 
@@ -3230,7 +3230,7 @@ static json_t *main_thread_build_root_paths()
 
 		json_t *entry = json_object();
 		json_object_set_new(entry, "label", json_string(mcp_root_label(root.location_flags)));
-		json_object_set_new(entry, "path", json_safe_string(root.path.c_str()));
+		json_object_set_new(entry, "path", json_safe_string(root.path));
 		json_array_append_new(arr, entry);
 	}
 
