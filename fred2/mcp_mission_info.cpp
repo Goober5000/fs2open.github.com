@@ -217,8 +217,8 @@ static void handle_update_mission_info(json_t *input, McpToolRequest *req)
 	// --- Phase 1: extract and validate all fields (no mutations yet) ---
 	auto title             = get_optional_text(input, "title", sink);
 	auto author            = get_optional_text(input, "author", sink);
-	auto notes             = get_optional_text(input, "notes", sink, NOTES_LENGTH - 2);	// -2 to leave room for pad_with_newline
-	auto mission_desc      = get_optional_text(input, "mission_desc", sink, MISSION_DESC_LENGTH - 1);
+	auto notes             = get_optional_text(input, "notes", sink);
+	auto mission_desc      = get_optional_text(input, "mission_desc", sink);
 	auto game_type_str     = get_optional_string(input, "game_type", sink);
 	auto respawns_opt      = get_optional_integer(input, "respawns", sink);
 	auto max_delay_opt     = get_optional_integer(input, "max_respawn_delay", sink);
@@ -429,18 +429,12 @@ static void handle_update_mission_info(json_t *input, McpToolRequest *req)
 		The_mission.author = *author;
 		changed = true;
 	}
-	if (notes) {
-		// Ensure trailing newline to prevent "$End Notes:" from being interpreted as part of a comment
-		SCP_string padded = *notes;
-		if (padded.empty() || padded.back() != '\n')
-			padded += '\n';
-		if (strcmp(The_mission.notes, padded.c_str()) != 0) {
-			strcpy_s(The_mission.notes, padded.c_str());
-			changed = true;
-		}
+	if (notes && The_mission.notes != *notes) {
+		The_mission.notes = *notes;
+		changed = true;
 	}
-	if (mission_desc && strcmp(The_mission.mission_desc, mission_desc->c_str()) != 0) {
-		strcpy_s(The_mission.mission_desc, mission_desc->c_str());
+	if (mission_desc && The_mission.mission_desc != *mission_desc) {
+		The_mission.mission_desc = *mission_desc;
 		changed = true;
 	}
 	if (command_sender && strcmp(The_mission.command_sender, command_sender) != 0) {
