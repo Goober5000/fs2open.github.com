@@ -182,8 +182,7 @@ json_t *mcp_execute_on_main_thread(McpToolId tool, const char *param, json_t *in
 	// Heap-allocate because the request may outlive this stack frame on timeout
 	auto *req = new McpToolRequest();
 	req->tool = tool;
-	strncpy(req->filepath, param, sizeof(req->filepath) - 1);
-	req->filepath[sizeof(req->filepath) - 1] = '\0';
+	SCP_truncate_copy(req->filepath, param);
 	req->input_json = nullptr;
 	req->success = false;
 	req->result_json = nullptr;

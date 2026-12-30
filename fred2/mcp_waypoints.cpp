@@ -136,10 +136,9 @@ static void rename_waypoint_sexp_refs(const char *list_name, int old_1based, int
 static void invalidate_waypoint_sexp_refs(const char *list_name, int one_based)
 {
 	char wpt_name[NAME_LENGTH];
-	char buf[NAME_LENGTH + 4];
 	waypoint_stuff_name(wpt_name, list_name, one_based);
-	snprintf(buf, sizeof(buf), "<%s>", wpt_name);
-	update_sexp_references(wpt_name, buf);
+	SCP_string buf = "<" + SCP_truncate_copy(wpt_name, NAME_LENGTH - 3) + ">";
+	update_sexp_references(wpt_name, buf.c_str());
 	ai_remove_goal_references(sexp_ref_type::WAYPOINT, wpt_name);
 	mcp_sexp_forest_mark_dirty();
 }
@@ -293,9 +292,8 @@ static void handle_delete_waypoint_list(json_t *input, McpToolRequest *req)
 	}
 
 	// Invalidate SEXP and AI goal references for the list name
-	char buf[NAME_LENGTH + 4];
-	snprintf(buf, sizeof(buf), "<%s>", name);
-	update_sexp_references(name, buf);
+	SCP_string buf = "<" + SCP_truncate_copy(name, NAME_LENGTH - 3) + ">";
+	update_sexp_references(name, buf.c_str());
 	ai_remove_goal_references(sexp_ref_type::WAYPOINT_PATH, name);
 	mcp_sexp_forest_mark_dirty();
 
@@ -535,9 +533,8 @@ static void handle_delete_waypoint(json_t *input, McpToolRequest *req)
 
 	// If last waypoint, also invalidate list references
 	if (count == 1) {
-		char buf[NAME_LENGTH + 4];
-		snprintf(buf, sizeof(buf), "<%s>", list);
-		update_sexp_references(list, buf);
+		SCP_string buf = "<" + SCP_truncate_copy(list, NAME_LENGTH - 3) + ">";
+		update_sexp_references(list, buf.c_str());
 		ai_remove_goal_references(sexp_ref_type::WAYPOINT_PATH, list);
 		mcp_sexp_forest_mark_dirty();
 	}

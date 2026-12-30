@@ -265,9 +265,8 @@ static void handle_delete_jump_node(json_t *input, McpToolRequest *req)
 		return;
 
 	// Invalidate SEXP references
-	char buf[NAME_LENGTH + 4];
-	snprintf(buf, sizeof(buf), "<%s>", name);
-	update_sexp_references(name, buf, OPF_JUMP_NODE_NAME);
+	SCP_string buf = "<" + SCP_truncate_copy(name, NAME_LENGTH - 3) + ">";
+	update_sexp_references(name, buf.c_str(), OPF_JUMP_NODE_NAME);
 	mcp_sexp_forest_mark_dirty();
 
 	// Delete the node

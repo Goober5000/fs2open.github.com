@@ -2481,7 +2481,7 @@ static void handle_update_ship_subsystem(json_t *input, McpToolRequest *req)
 			if (clearing_title)
 				subsys->subsys_cargo_title[0] = '\0';
 			else
-				strncpy_s(subsys->subsys_cargo_title, title_arg->c_str(), NAME_LENGTH - 1);
+				SCP_truncate_copy(subsys->subsys_cargo_title, *title_arg);
 			changed = true;
 		}
 	}

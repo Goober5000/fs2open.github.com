@@ -89,10 +89,7 @@ static const char *set_mission_filename_from_path(const char *pathname)
 	auto ext_ch = strrchr(filename, '.');
 	if (ext_ch != nullptr)
 		len = ext_ch - filename;
-	if (len >= 80)
-		len = 79;
-	strncpy(Mission_filename, filename, len);
-	Mission_filename[len] = 0;
+	SCP_truncate_copy(Mission_filename, SCP_string(filename, len));
 
 	return (ext_ch != nullptr) ? ext_ch : "";
 }
@@ -152,8 +149,7 @@ static void handle_load_mission(McpToolRequest *req)
 			return;
 		}
 
-		strncpy(req->filepath, resolved.c_str(), sizeof(req->filepath) - 1);
-		req->filepath[sizeof(req->filepath) - 1] = '\0';
+		SCP_truncate_copy(req->filepath, resolved);
 	}
 
 	clean_up_selections();
@@ -212,8 +208,12 @@ static bool resolve_mission_save_path(McpToolRequest *req)
 		return false;
 	}
 
-	strncpy(req->filepath, path.c_str(), sizeof(req->filepath) - 1);
-	req->filepath[sizeof(req->filepath) - 1] = '\0';
+	if (SCP_truncate_copy(req->filepath, path)) {
+		req->success = false;
+		sprintf(req->result_message,
+			"The full path is too long (length=" SIZE_T_ARG "; max=%d): %s", path.length(), MAX_PATH_LEN - 1, path.c_str());
+		return false;
+	}
 	return true;
 }
 
@@ -257,8 +257,7 @@ static bool extract_mission_filepath(json_t *input, McpToolRequest *req)
 	if (!filepath)
 		return false;
 
-	strncpy(req->filepath, filepath, sizeof(req->filepath) - 1);
-	req->filepath[sizeof(req->filepath) - 1] = '\0';
+	SCP_truncate_copy(req->filepath, filepath);
 	for (char *p = req->filepath; *p; ++p) {
 		if (*p == '/' || *p == '\\')
 			*p = DIR_SEPARATOR_CHAR;

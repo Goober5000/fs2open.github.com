@@ -353,10 +353,9 @@ static void handle_delete_message(json_t *input, McpToolRequest *req)
 	message_free_media_names(Messages[idx]);
 
 	// Invalidate SEXP references (wrap name in angle brackets)
-	char buf[NAME_LENGTH + 4];
-	snprintf(buf, sizeof(buf), "<%s>", Messages[idx].name);
-	update_sexp_references(Messages[idx].name, buf, OPF_MESSAGE);
-	update_sexp_references(Messages[idx].name, buf, OPF_MESSAGE_OR_STRING);
+	SCP_string buf = "<" + SCP_truncate_copy(Messages[idx].name, NAME_LENGTH - 3) + ">";
+	update_sexp_references(Messages[idx].name, buf.c_str(), OPF_MESSAGE);
+	update_sexp_references(Messages[idx].name, buf.c_str(), OPF_MESSAGE_OR_STRING);
 	mcp_sexp_forest_mark_dirty();
 
 	// Remove from array by shifting (matches FRED's CMessageEditorDlg::OnDelete pattern)
