@@ -71,7 +71,7 @@ static void handle_new_mission(json_t * /*input*/, McpToolRequest *req)
 	create_new_mission();
 	if (Fred_view_wnd)
 		Fred_view_wnd->Invalidate();
-	FREDDoc_ptr->SetTitle("Untitled");
+	FREDDoc_ptr->clear_save_path();
 	FREDDoc_ptr->SetModifiedFlag(FALSE);
 	req->success = true;
 	req->result_message = "New empty mission created";
@@ -158,10 +158,14 @@ static void handle_load_mission(McpToolRequest *req)
 	if (FREDDoc_ptr->load_mission(req->filepath)) {
 		CString title;
 		title.Format("%s%s", Mission_filename, ext);
-		FREDDoc_ptr->autosave("nothing");
-		FREDDoc_ptr->SetTitle((LPCTSTR)title);
+		FREDDoc_ptr->start_undo_history();
+		// a mission in a packfile has no path to save back to
+		if (mission_filename_is_bare(req->filepath))
+			FREDDoc_ptr->ClearPathName();
+		else
+			FREDDoc_ptr->SetPathName(req->filepath, FALSE);
+		FREDDoc_ptr->SetTitle((LPCTSTR)title);	// after SetPathName, which sets its own title
 		FREDDoc_ptr->SetModifiedFlag(FALSE);
-		Undo_count = 0;
 		if (Fred_view_wnd)
 			Fred_view_wnd->Invalidate();
 		req->success = true;
@@ -235,7 +239,8 @@ static void handle_save_mission(McpToolRequest *req, MissionFormat format)
 	if (save.save_mission_file(req->filepath) == 0) {
 		CString title;
 		title.Format("%s%s", Mission_filename, ext);
-		FREDDoc_ptr->SetTitle((LPCTSTR)title);
+		FREDDoc_ptr->SetPathName(req->filepath, FALSE);
+		FREDDoc_ptr->SetTitle((LPCTSTR)title);	// after SetPathName, which sets its own title
 		FREDDoc_ptr->SetModifiedFlag(FALSE);
 		req->success = true;
 		sprintf(req->result_message,

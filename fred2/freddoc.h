@@ -69,6 +69,11 @@ public:
 	void start_undo_history();
 
 	/**
+	 * @brief Makes the mission untitled, so that Save asks for a file name
+	 */
+	void clear_save_path();
+
+	/**
 	 * @brief Opens a mission file, or an autosave of it if the user picks one
 	 *
 	 * @param[in] pathname     The full pathname of the file to open
@@ -203,11 +208,6 @@ private:
 	 */
 	void recreate_dialogs();
 	void close_write_back_editors();
-
-	/**
-	 * @brief Makes the mission untitled, so that Save asks for a file name
-	 */
-	void clear_save_path();
 
 	bool m_reopen_event_editor = false;
 	bool m_reopen_message_editor = false;

@@ -809,7 +809,7 @@ static void handle_create_ship(json_t *input, McpToolRequest *req)
 	if (arr_loc >= 0)
 		shipp.arrival_location = static_cast<ArrivalLocation>(arr_loc);
 	if (arrival_tgt_str)
-		shipp.arrival_anchor = arr_anchor;
+		set_anchor_target(shipp.arrival_anchor, shipp.arrival_path_mask, anchor_to_target(arr_anchor));
 	if (arrival_distance.has_value())
 		shipp.arrival_distance = *arrival_distance;
 	if (arrival_delay.has_value())
@@ -820,7 +820,7 @@ static void handle_create_ship(json_t *input, McpToolRequest *req)
 	if (dep_loc >= 0)
 		shipp.departure_location = static_cast<DepartureLocation>(dep_loc);
 	if (departure_tgt_str)
-		shipp.departure_anchor = dep_anchor;
+		set_anchor_target(shipp.departure_anchor, shipp.departure_path_mask, anchor_to_target(dep_anchor));
 	if (departure_delay.has_value())
 		shipp.departure_delay = *departure_delay;
 	if (departure_cue.has_value())
@@ -1100,10 +1100,8 @@ static void handle_update_ship(json_t *input, McpToolRequest *req)
 		} else {
 			anchor_t a = anchor_t::invalid();
 			if (!resolve_target_name_to_anchor(arrival_tgt_str, a, sink)) return;
-			if (shipp.arrival_anchor != a) {
-				shipp.arrival_anchor = a;
+			if (set_anchor_target(shipp.arrival_anchor, shipp.arrival_path_mask, anchor_to_target(a)))
 				changed = true;
-			}
 		}
 	}
 	if (arrival_distance.has_value()) {
@@ -1148,10 +1146,8 @@ static void handle_update_ship(json_t *input, McpToolRequest *req)
 		} else {
 			anchor_t a = anchor_t::invalid();
 			if (!resolve_target_name_to_anchor(departure_tgt_str, a, sink)) return;
-			if (shipp.departure_anchor != a) {
-				shipp.departure_anchor = a;
+			if (set_anchor_target(shipp.departure_anchor, shipp.departure_path_mask, anchor_to_target(a)))
 				changed = true;
-			}
 		}
 	}
 	if (departure_delay.has_value()) {

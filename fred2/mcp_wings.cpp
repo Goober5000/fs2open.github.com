@@ -585,7 +585,7 @@ static void handle_form_wing(json_t *input, McpToolRequest *req)
 	if (arr_loc >= 0)
 		wingp.arrival_location = static_cast<ArrivalLocation>(arr_loc);
 	if (arrival_tgt_str)
-		wingp.arrival_anchor = arr_anchor;
+		set_anchor_target(wingp.arrival_anchor, wingp.arrival_path_mask, anchor_to_target(arr_anchor));
 	if (arrival_distance.has_value())
 		wingp.arrival_distance = *arrival_distance;
 	if (arrival_delay.has_value())
@@ -596,7 +596,7 @@ static void handle_form_wing(json_t *input, McpToolRequest *req)
 	if (dep_loc >= 0)
 		wingp.departure_location = static_cast<DepartureLocation>(dep_loc);
 	if (departure_tgt_str)
-		wingp.departure_anchor = dep_anchor;
+		set_anchor_target(wingp.departure_anchor, wingp.departure_path_mask, anchor_to_target(dep_anchor));
 	if (departure_delay.has_value())
 		wingp.departure_delay = *departure_delay;
 	if (departure_cue.has_value())
@@ -723,10 +723,8 @@ static void handle_update_wing(json_t *input, McpToolRequest *req)
 	if (arrival_tgt_str) {
 		anchor_t a = anchor_t::invalid();
 		if (!resolve_target_name_to_anchor(arrival_tgt_str, a, sink)) return;
-		if (wingp.arrival_anchor != a) {
-			wingp.arrival_anchor = a;
+		if (set_anchor_target(wingp.arrival_anchor, wingp.arrival_path_mask, anchor_to_target(a)))
 			changed = true;
-		}
 	}
 	if (arrival_distance.has_value() && wingp.arrival_distance != *arrival_distance) {
 		wingp.arrival_distance = *arrival_distance;
@@ -751,10 +749,8 @@ static void handle_update_wing(json_t *input, McpToolRequest *req)
 	if (departure_tgt_str) {
 		anchor_t a = anchor_t::invalid();
 		if (!resolve_target_name_to_anchor(departure_tgt_str, a, sink)) return;
-		if (wingp.departure_anchor != a) {
-			wingp.departure_anchor = a;
+		if (set_anchor_target(wingp.departure_anchor, wingp.departure_path_mask, anchor_to_target(a)))
 			changed = true;
-		}
 	}
 	if (departure_delay.has_value() && wingp.departure_delay != *departure_delay) {
 		wingp.departure_delay = *departure_delay;
